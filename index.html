@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111c">
+<title>DONE — Твій шлях до цілей</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111c;color:#fff;font-family:Arial,sans-serif;padding:24px 18px}
+header{display:flex;justify-content:space-between;align-items:center;margin:12px 0 35px}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:#9b87ff}
+.tag{color:#aaa;font-size:12px}
+h1{font-size:32px;margin-bottom:8px}
+.subtitle{color:#999;line-height:1.5}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}
+.stat,.panel{background:#1b1d2c;border:1px solid #303247;border-radius:17px;padding:18px}
+.stat strong{font-size:27px;display:block;margin-bottom:7px}
+.stat small{color:#aaa}
+.panel{margin:15px 0}
+h2{font-size:19px;margin:5px 0 17px}
+input{width:100%;background:#10111c;color:white;border:1px solid #41445d;border-radius:11px;padding:15px;font-size:15px;margin-bottom:10px;outline:none}
+button{background:#8c78ff;color:white;border:0;border-radius:11px;padding:14px 17px;font-size:15px;font-weight:bold;cursor:pointer}
+.add{width:100%}
+.goal{background:#24263a;border-radius:12px;padding:15px;margin:12px 0}
+.goaltop{display:flex;justify-content:space-between;gap:10px}
+.goalname{font-weight:bold;overflow-wrap:anywhere}
+.muted{color:#aaa;font-size:12px;margin-top:7px}
+.track{height:8px;background:#41445b;border-radius:20px;margin:13px 0;overflow:hidden}
+.fill{height:100%;background:#9b87ff;border-radius:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{padding:9px 12px;font-size:12px}
+.delete{background:#493044}
+.empty{text-align:center;color:#999;padding:22px 5px;line-height:1.6}
+footer{text-align:center;color:#777;font-size:12px;margin:35px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">DONE<span>.</span></div>
+ <div class="tag">YOUR GOALS. YOUR FUTURE.</div>
+</header>
+
+<h1>Час діяти.</h1>
+<p class="subtitle">Великі результати починаються з маленьких кроків. Створюй цілі та рухайся вперед.</p>
+
+<div class="stats">
+ <div class="stat"><strong id="total">0</strong><small>Мої цілі</small></div>
+ <div class="stat"><strong id="completed">0</strong><small>Виконано</small></div>
+</div>
+
+<div class="panel">
+ <h2>＋ Нова ціль</h2>
+ <input id="goalInput" placeholder="Наприклад: Вивчити англійську">
+ <button class="add" onclick="addGoal()">Створити ціль</button>
+</div>
+
+<div class="panel">
+ <h2>Мій прогрес</h2>
+ <div id="goals"><div class="empty">Тут з'являться твої цілі.<br>Створи першу прямо зараз!</div></div>
+</div>
+
+<footer>DONE © 2026 · Кожен крок має значення.</footer>
+
+<script>
+let goals=JSON.parse(localStorage.getItem('doneGoals')||'[]');
+
+function save(){
+ localStorage.setItem('doneGoals',JSON.stringify(goals));
+ render();
+}
+
+function addGoal(){
+ const input=document.getElementById('goalInput');
+ const name=input.value.trim();
+ if(!name){alert('Введи назву цілі');return;}
+ goals.push({name:name,done:false});
+ input.value='';
+ save();
+}
+
+function toggleGoal(i){
+ goals[i].done=!goals[i].done;
+ save();
+}
+
+function deleteGoal(i){
+ if(confirm('Видалити цю ціль?')){
+  goals.splice(i,1);
+  save();
+ }
+}
+
+function render(){
+ const list=document.getElementById('goals');
+ const finished=goals.filter(g=>g.done).length;
+ document.getElementById('total').textContent=goals.length;
+ document.getElementById('completed').textContent=finished;
+ if(!goals.length){
+  list.innerHTML='<div class="empty">Тут з’являться твої цілі.<br>Створи першу прямо зараз!</div>';
+  return;
+ }
+ list.innerHTML=goals.map((g,i)=>`
+ <div class="goal">
+  <div class="goaltop">
+   <div class="goalname">${escapeHTML(g.name)}</div>
+   <div>${g.done?'✅':'🎯'}</div>
+  </div>
+  <div class="muted">${g.done?'Ціль виконана':'Ціль у процесі'}</div>
+  <div class="track"><div class="fill" style="width:${g.done?100:0}%"></div></div>
+  <div class="actions">
+   <button onclick="toggleGoal(${i})">${g.done?'Повернути':'Виконано ✓'}</button>
+   <button class="delete" onclick="deleteGoal(${i})">Видалити</button>
+  </div>
+ </div>`).join('');
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
